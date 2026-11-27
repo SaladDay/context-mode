@@ -1,6 +1,6 @@
 # Context Mode
 
-**A free, local plugin for 11 coding agents. It keeps tool output out of your agent's context window and keeps all usage data on your machine. The plugin is free forever.**
+**A free, local plugin for 12 coding agents. It keeps tool output out of your agent's context window and keeps all usage data on your machine. The plugin is free forever.**
 
 [![npm downloads](https://img.shields.io/npm/dt/context-mode?label=npm%20downloads)](https://www.npmjs.com/package/context-mode) [![GitHub stars](https://img.shields.io/github/stars/mksglu/context-mode?style=flat&color=yellow)](https://github.com/mksglu/context-mode) [![Discord](https://img.shields.io/discord/1478479412700909750?label=Discord&logo=discord&color=5865f2)](https://discord.gg/DCN9jUgN5v) [![License: ELv2](https://img.shields.io/badge/License-ELv2-blue.svg)](LICENSE)
 
@@ -49,7 +49,7 @@ Starred by engineers at these companies: each name is the company field of 2 or 
 
 ## Install
 
-Pick your agent: [Claude Code](#install-claude-code) · [Codex](#install-codex) · [Gemini CLI](#install-gemini) · [Qwen Code](#install-qwen) · [Pi](#install-pi) · [OMP](#install-omp) · [OpenCode](#install-opencode) · [Copilot CLI](#install-copilot-cli) · [Kiro](#install-kiro) · [VS Code](#install-vscode) · [ZCode](#install-zcode)
+Pick your agent: [Claude Code](#install-claude-code) · [Codex](#install-codex) · [Gemini CLI](#install-gemini) · [Qwen Code](#install-qwen) · [Pi](#install-pi) · [OMP](#install-omp) · [OpenCode](#install-opencode) · [Copilot CLI](#install-copilot-cli) · [Kiro](#install-kiro) · [VS Code](#install-vscode) · [ZCode](#install-zcode) · [MiniMax Code](#install-mcode)
 
 Open its block and copy its own install command. Each block also holds the update, check and remove steps, and the [Install guide](https://contextmode.ai/docs/engine/install?utm_source=github&utm_medium=readme&utm_content=install) walks through them.
 
@@ -266,6 +266,25 @@ zcode plugins uninstall context-mode@context-mode
 Hooks ✓ (hook file) · MCP ✓ · Skills ✓
 
 </details>
+<details id="install-mcode"><summary><b>MiniMax Code</b></summary>
+
+```sh
+npm i -g context-mode
+context-mode setup --agents mcode
+```
+
+```sh
+# update
+context-mode upgrade
+# check
+context-mode doctor --agents mcode
+# remove
+context-mode setup --remove --agents mcode
+```
+
+Hooks ✓ (hook file) · MCP ✓ · Skills ✓
+
+</details>
 
 The npm route works for every agent:
 
@@ -328,6 +347,7 @@ Run the stats skill right after a prompt. Each agent uses its own command; the s
 | Copilot CLI | `/ctx-stats` |
 | Gemini CLI | `Call ctx_stats and show me the report.` |
 | Kiro | `Call ctx_stats and show me the report.` |
+| MiniMax Code | `Call ctx_stats and show me the report.` |
 | OMP | `/skill:ctx-stats` |
 | OpenCode | `Call ctx_stats and show me the report.` |
 | Pi | `/skill:ctx-stats` |

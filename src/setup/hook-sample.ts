@@ -61,6 +61,7 @@ export function hookSample(id: AgentId, cwd: string, text: string): HookSample {
     case "vscode":
     case "kiro":
     case "zcode":
+    case "mcode":
       return { effect, payload: { hook_event_name: event, session_id: SAMPLE_SESSION, cwd, tool_name: tool, tool_input: command } };
   }
 }

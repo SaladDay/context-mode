@@ -125,7 +125,7 @@ names are prefixed with (`toolNamePrefix`), how a compaction-recovery block is d
 | ZCode | hooks + MCP | spawn cwd | `SessionStart(source=compact)` (unverified) |
 | Pi, OpenCode, OMP | plugin inside the agent | the agent's own cwd | agent-specific flag/cache |
 
-One mechanism, 11 agents: the rules in the sections above (deny, chunk, search, compact) are the same
+One mechanism, 12 agents: the rules in the sections above (deny, chunk, search, compact) are the same
 everywhere; only how a host is told about them changes.
 
 ## Engineering details

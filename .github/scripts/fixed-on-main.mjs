@@ -33,6 +33,7 @@ export const AGENT_NAMES = [
   ["gemini cli", "gemini"], ["gemini", "gemini"], ["qwen code", "qwen"], ["qwen", "qwen"], ["opencode", "opencode"],
   ["pi coding agent", "pi"], ["pi", "pi"], ["oh-my-pi", "omp"], ["oh my pi", "omp"], ["omp", "omp"], ["copilot cli", "copilot-cli"], ["copilot-cli", "copilot-cli"], ["copilot", "copilot-cli"],
   ["vs code", "vscode"], ["vscode", "vscode"], ["kiro", "kiro"], ["z code", "zcode"], ["zcode", "zcode"],
+  ["minimax code", "mcode"], ["mcode", "mcode"],
 ];
 
 const isDigit = (c) => c !== undefined && c >= "0" && c <= "9";

@@ -2745,7 +2745,7 @@ describe("ADR-0010 doctor: hook-runs check per agent (GP11)", { concurrency: CON
   test("H5: doctor hook-runs PASSES on all 11 hosts with the real hook: the large shell read gets the saving effect", (t) => {
     const s = sandbox(t, REAL_HOOK);
     assert.equal(s.reg.length, ADAPTERS.length);
-    assert.equal(s.reg.length, 11); // ADR-0026: omp is the 11th row
+    assert.equal(s.reg.length, 12); // ADR-0026: omp is the 11th row; mcode is the 12th
     for (const row of s.reg) {
       const c = hookRunsCheck(row, s.env);
       assert.equal(c.name, "hook-runs", row.id);

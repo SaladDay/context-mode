@@ -261,7 +261,7 @@ export const LIVE_MODEL = "claude-sonnet-5";
 export const LIVE_EFFORT = "low";
 export const LIVE_BUDGET_USD = 0.25;
 export const LIVE_SKIP_LIMIT = 3;
-export const README_MAX_LINES = 700; // ADR-0015: CI cap on README.md length (D-README-THESIS-1: 200 -> 400; D-README-DWELL-1: 400 -> 600; D-TIC-README-1: 600 -> 650; D-TIC-README-3: 650 -> 700)
+export const README_MAX_LINES = 720; // ADR-0015: CI cap on README.md length (D-README-THESIS-1: 200 -> 400; D-README-DWELL-1: 400 -> 600; D-TIC-README-1: 600 -> 650; D-TIC-README-3: 650 -> 700; the mcode install block: 700 -> 720)
 
 // Enforcement (M3; impl/08 §2.3 step 2a, §2.4, §6.1 steps 3, 5b, 5d, 6, §6.2; DEVIATIONS D-M3-arch-5:
 // the text templates are fixed strings here; the Read deny is a src/prompt template, D-DU-DENY-1).
@@ -394,7 +394,7 @@ const READ_IMAGES_AND_PDF: readonly ReadMediaType[] = Object.freeze([...READ_IMA
  *  A host with no checked media path keeps the size deny for every file. */
 export const READ_MEDIA_BY_AGENT: Readonly<Record<AgentId, readonly ReadMediaType[]>> = Object.freeze({
   "claude-code": READ_IMAGES_AND_PDF, gemini: READ_IMAGES_AND_PDF, qwen: READ_IMAGES_AND_PDF, opencode: READ_IMAGES_AND_PDF,
-  pi: READ_IMAGES, omp: READ_IMAGES, vscode: READ_IMAGES, zcode: READ_IMAGES, "copilot-cli": [], codex: [], kiro: [],
+  pi: READ_IMAGES, omp: READ_IMAGES, vscode: READ_IMAGES, zcode: READ_IMAGES, "copilot-cli": [], codex: [], kiro: [], mcode: [],
 });
 
 // impl/09 §4 hooks dispatch (DEVIATIONS D-M3-H2-1..6). Keys and texts the dispatch reads; no numbers.
@@ -660,6 +660,7 @@ export const AGENT_HOME_DIR: Readonly<Record<AgentId, readonly string[]>> = Obje
   "claude-code": [".claude"], codex: [".codex"], gemini: [".gemini"], qwen: [".qwen"], "copilot-cli": [".copilot"],
   vscode: [".vscode"], kiro: [".kiro"], zcode: [".zcode"], pi: [".pi"], opencode: [".config", "opencode"],
   omp: [".omp"], // ADR-0026: OMP data and plugins live under ~/.omp
+  mcode: [".minimax"],
 });
 export const UPGRADE_RESTART_LINE = "restart needed"; // impl/07 §6 step 8
 export const UPGRADE_HOST_AREA = "host update"; // impl/07 §6 step 4
@@ -781,6 +782,7 @@ export const HOOK_HOST_FILE: Readonly<Record<AgentId, {
   pi: null,
   opencode: null,
   omp: null, // ADR-0026: in-process, no hook file
+  mcode: { root: "home", file: [".minimax", "hooks.json"], key: ["hooks"], shape: "nested", timeoutKey: "timeout", matcher: true },
 });
 export const TOOL_HOOK_EVENTS: readonly string[] = Object.freeze(["PreToolUse", "PostToolUse"]); // canonical events that carry the matcher
 export const HOOK_MATCHER_FIELD = "matcher";
@@ -873,6 +875,7 @@ export const UPGRADE_HOST_COMMAND: Readonly<Record<AgentId, string>> = Object.fr
   vscode: "npm i -g context-mode && context-mode setup --agents vscode",
   kiro: "npm i -g context-mode && context-mode setup --agents kiro",
   zcode: "npm i -g context-mode && context-mode setup --agents zcode",
+  mcode: "npm i -g context-mode && context-mode setup --agents mcode",
 });
 // Old install forms, kept so uninstall and doctor still find and remove them (ADR-0011 Pi and OpenCode rows).
 export const PI_GIT_PACKAGE = "git:github.com/mksglu/context-mode@release"; // old Pi git entry (uninstall removes it)
@@ -1070,6 +1073,7 @@ export const OWN_MCP_ENTRY: Readonly<Partial<Record<AgentId, OwnMcpEntry>>> = Ob
     file: [".zcode", "cli", "config.json"], key: ["mcp", "servers", SERVER_KEY],
     fields: { type: "stdio", enabled: true, timeoutMs: EXEC_TIMEOUT_MS }, also: [[ZCODE_MCP_FEATURE_KEY, true]],
   },
+  mcode: { file: [".minimax", "mcp.json"], key: ["mcpServers", SERVER_KEY] },
 });
 
 // ctx_doctor report env lines (impl/07 §4, ADR-0014 §3; DEVIATIONS D-M5-O3-1). Header, rule, FAIL string and
@@ -1149,6 +1153,7 @@ export const NATIVE_INSTALL: Readonly<Record<string, readonly string[]>> = Objec
   vscode: ["npm i -g context-mode", "context-mode setup --agents vscode"],
   kiro: ["npm i -g context-mode", "context-mode setup --agents kiro"],
   zcode: ["zcode plugins marketplace add mksglu/context-mode", "zcode plugins install context-mode@context-mode"],
+  mcode: ["npm i -g context-mode", "context-mode setup --agents mcode"],
 });
 export const ISSUE_FORM_URL = `https://github.com/${ISSUE_REPO_SLUG}/issues/new?template=${ISSUE_FORM_FILE}`; // + &title=&summary=
 export const DOCTOR_GIT_VERSION_TIMEOUT_MS = 5000; // git --version for the report file only

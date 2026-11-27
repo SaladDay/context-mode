@@ -56,6 +56,7 @@ describe("ADR-0020 adapters", () => {
       pi: ["in-process", "pi:ctx.cwd", "", "pi-flag", "none", 0, "deny-reason"],
       omp: ["in-process", "pi:ctx.cwd", "", "pi-flag", "none", 0, "deny-reason"], // ADR-0026 D-OMP-ROW-1
       opencode: ["in-process", "spawn-cwd", "", "opencode-cache", "none", 0, "deny-reason"],
+      mcode: ["hooks+mcp", "spawn-cwd", "mcp__context-mode__", "sessionstart", "none", 5000, "deny-reason"],
     };
 
     const CLAUDE_NATIVE = { shell: ["Bash"], read: ["Read"], grep: ["Grep"], webfetch: ["WebFetch"], edit: ["Write", "Edit", "NotebookEdit"] };
@@ -73,6 +74,7 @@ describe("ADR-0020 adapters", () => {
       pi: { shell: ["bash", "powershell"], read: ["read"] }, // D-HA-PI-NAMES-1, D-R38-PI-PWSH-1
       omp: { shell: ["bash", "powershell"], read: ["read"] }, // ADR-0026: Pi tool names
       opencode: { shell: ["bash"], read: ["read"] }, // D-HF-OPENCODE-SHELL-1, D-R44-OC-READ-1
+      mcode: { shell: ["bash"], read: ["read"], grep: ["grep"], webfetch: ["web_fetch"], edit: ["write", "edit"] }, // mcode 0.7.10 native names
     };
 
     const CLAUDE_EVENTS = { SessionStart: "SessionStart", UserPromptSubmit: "UserPromptSubmit", PreToolUse: "PreToolUse", PostToolUse: "PostToolUse" };
@@ -88,6 +90,7 @@ describe("ADR-0020 adapters", () => {
       zcode: CLAUDE_EVENTS,
       pi: { SessionStart: "session_start", UserPromptSubmit: "input", PreToolUse: "tool_call", PostToolUse: "tool_result" },
       omp: { SessionStart: "session_start", UserPromptSubmit: "input", PreToolUse: "tool_call", PostToolUse: "tool_result" },
+      mcode: CLAUDE_EVENTS,
       // Usage: OpenCode step-finish cost row (DEVIATIONS D-M5-arch-2).
       opencode: { SessionStart: "context", UserPromptSubmit: "prompt", PreToolUse: "execute.before", PostToolUse: "execute.after", PreCompact: "compaction", Usage: "step-finish" },
     };
@@ -154,6 +157,7 @@ describe("ADR-0020 adapters", () => {
         vscode: { hook_event_name: "PreToolUse", session_id: "s", cwd: "/p", tool_name: "runInTerminal", tool_input: { command: "ls" } },
         kiro: { hook_event_name: "PreToolUse", session_id: "s", cwd: "/p", tool_name: "execute_bash", tool_input: { command: "ls" } },
         zcode: { hook_event_name: "PreToolUse", session_id: "s", cwd: "/p", tool_name: "Bash", tool_input: { command: "ls" } },
+        mcode: { hook_event_name: "PreToolUse", session_id: "s", cwd: "/p", tool_name: "bash", tool_input: { command: "ls" } },
       };
       for (const [id, raw] of Object.entries(payloads)) {
         const r = getAdapter(id);
@@ -270,6 +274,7 @@ describe("ADR-0020 adapters", () => {
       pi: { kind: "in-process", path: "pi/index.js" },
       omp: { kind: "in-process", path: "omp/index.js" },
       opencode: { kind: "in-process", path: "opencode/plugin.js" },
+      mcode: { kind: "home-file", path: ".minimax/hooks.json" },
     };
     const SKILL_CHANNEL = {
       "claude-code": { kind: "package", path: "skills" }, // D-R33-CC-SKILLS-1: shared with gemini and qwen
@@ -283,6 +288,7 @@ describe("ADR-0020 adapters", () => {
       pi: { kind: "package", path: "pi/skills" },
       omp: { kind: "package", path: "skills" }, // D-OMP-SKILLS-1
       opencode: { kind: "home-dir", path: ".config/opencode/skills" },
+      mcode: { kind: "home-dir", path: ".minimax/skills" },
     };
 
     test("every row has a hookChannel and a skillChannel with a non-empty path (ADR-0020, no exception rows)", () => {
@@ -341,6 +347,7 @@ describe("ADR-0020 adapters", () => {
         pi: ["in-process", "pi:ctx.cwd", "", "pi-flag", "none", "deny-reason"],
         omp: ["in-process", "pi:ctx.cwd", "", "pi-flag", "none", "deny-reason"],
         opencode: ["in-process", "spawn-cwd", "", "opencode-cache", "none", "deny-reason"],
+        mcode: ["hooks+mcp", "spawn-cwd", "mcp__context-mode__", "sessionstart", "none", "deny-reason"],
       };
       for (const r of ADAPTERS) {
         assert.deepEqual(
@@ -1884,6 +1891,37 @@ describe("ADR-0020 adapters", () => {
       assert.throws(() => decode({ ...base }), /vscode: missing required field hook_event_name/);
       assert.throws(() => decode({ hookEventName: "Nope" }), /vscode: unknown hook event Nope/);
       assert.throws(() => decode({ hook_event_name: "Nope" }), /vscode: unknown hook event Nope/);
+    });
+  });
+
+  describe("mcode adapter", () => {
+    const { decode, encode } = getAdapter("mcode");
+    const base = { session_id: "mvs_1", cwd: "/tmp/proj", transcript_path: "/tmp/t.jsonl", model: "MiniMax-M3.1-Flash", permission_mode: "bypassPermissions" };
+
+    test("decode maps the mcode native tool names to canonical names and the own MCP prefix to bare ctx_*", () => {
+      const tool = (name, input = {}) => decode({ ...base, hook_event_name: "PreToolUse", tool_name: name, tool_input: input }).tool;
+      assert.deepEqual(tool("bash", { command: "ls" }), { name: "bash", canonicalName: "Bash", input: { command: "ls" } });
+      assert.equal(tool("read", { path: "a.txt" }).canonicalName, "Read");
+      assert.equal(tool("grep").canonicalName, "Grep");
+      assert.equal(tool("web_fetch").canonicalName, "WebFetch");
+      assert.equal(tool("edit").canonicalName, "Edit");
+      assert.equal(tool("mcp__context-mode__ctx_execute").canonicalName, "ctx_execute");
+      assert.equal(tool("mcp__other__x").canonicalName, "mcp:other:x");
+    });
+
+    test("decode PostToolUse reads the text blocks of tool_response.content", () => {
+      const ev = decode({ ...base, hook_event_name: "PostToolUse", tool_name: "bash", tool_input: { command: "echo hi" },
+        tool_response: { content: [{ type: "text", text: "hi\n" }], details: { execution: { exitCode: 0 } } }, tool_use_id: "call_1" });
+      assert.equal(ev.result.text, "hi\n");
+      assert.equal(ev.result.bytes, 3);
+      assert.equal(ev.tool.callId, "call_1");
+    });
+
+    test("encode deny is the Claude permissionDecision shape, exit 0", () => {
+      const ev = decode({ ...base, hook_event_name: "PreToolUse", tool_name: "bash", tool_input: { command: "cat big.log" } });
+      const out = encode(ev, { kind: "deny", reason: "use ctx_execute" });
+      assert.equal(out.exitCode, 0);
+      assert.deepEqual(JSON.parse(out.stdout), { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: "use ctx_execute" } });
     });
   });
 

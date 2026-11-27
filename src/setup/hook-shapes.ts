@@ -61,6 +61,12 @@ function zcodeShape(row: AdapterRow, cmd: string): JsonObject {
   return { hooks: { enabled: true, events: byEvent } };
 }
 
+// {enabled:true,hooks:{<Event>:[{matcher?,hooks:[{type,command,timeout}]}]}} — mcode user hooks: the Claude shape, and
+// the top-level enabled flag the user file needs before any hook runs.
+function mcodeShape(row: AdapterRow, cmd: string): JsonObject {
+  return { enabled: true, ...nestedShape(row, cmd, seconds(row), true) };
+}
+
 export const HOOK_SHAPES: Readonly<Record<AgentId, ((row: AdapterRow, cmd: string) => JsonObject) | null>> = {
   "claude-code": (row, cmd) => nestedShape(row, cmd, seconds(row), true),
   codex: (row, cmd) => nestedShape(row, cmd, seconds(row), true),
@@ -73,4 +79,5 @@ export const HOOK_SHAPES: Readonly<Record<AgentId, ((row: AdapterRow, cmd: strin
   pi: null,
   opencode: null,
   omp: null, // ADR-0026: in-process like pi
+  mcode: mcodeShape,
 };

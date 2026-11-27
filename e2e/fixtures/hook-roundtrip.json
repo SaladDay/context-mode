@@ -161,5 +161,22 @@
       "sessionId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
       "cwd": "/tmp/project"
     }
+  },
+  "mcode": {
+    "event": "PreToolUse",
+    "payload": {
+      "tool_name": "bash",
+      "tool_input": {
+        "command": "echo gp3-fixture-probe",
+        "description": "Echo probe string"
+      },
+      "tool_use_id": "call_01a21ad594557366a52de329",
+      "hook_event_name": "PreToolUse",
+      "session_id": "mvs_7ced2dcd3bee47d58f9984769498b8e3",
+      "transcript_path": "/tmp/transcript.jsonl",
+      "cwd": "/tmp/project",
+      "model": "MiniMax-M3.1-Flash",
+      "permission_mode": "bypassPermissions"
+    }
   }
 }

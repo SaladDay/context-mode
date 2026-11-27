@@ -43,6 +43,7 @@ const HOSTS = [
   { id: "zcode", why: "ZCode CLI has no npm package; setup writes its config file" },
   // ADR-0026 (D-OMP-CI-1): OMP installs from its own script, not npm; the M7 CI job adds that step.
   { id: "omp", why: "OMP installs from its own install script (Bun runtime); the ci.yml OMP job runs it" },
+  { id: "mcode", why: "MiniMax Code needs a login or an API key before it runs; setup writes its config files" },
 ];
 
 // How each host names its events and shell tool, and which saving effect it shows (from the host docs and
@@ -59,6 +60,7 @@ const HOOKS = {
   pi: { effect: "replace", event: "tool_result", tool: "bash", shape: "pi" },
   opencode: { effect: "deny", event: "execute.before", tool: "bash", shape: "opencode" },
   omp: { effect: "replace", event: "tool_result", tool: "bash", shape: "pi" }, // ADR-0026: the Pi wire
+  mcode: { effect: "deny", event: "PreToolUse", tool: "bash", shape: "claude" },
 };
 
 const results = []; // { agent, step, ok, detail }
@@ -210,6 +212,7 @@ function registeredHook(id, home, project, notes, env = process.env) {
   else if (id === "vscode") file = path.join(home, ".copilot", "hooks", "context-mode-vscode.json");
   else if (id === "kiro") file = path.join(home, ".kiro", "hooks", "context-mode.json");
   else if (id === "zcode") file = path.join(home, ".zcode", "cli", "config.json");
+  else if (id === "mcode") file = path.join(home, ".minimax", "hooks.json");
   if (!file) { // pi, opencode, omp: in-process plugins, no hook command in the host config
     notes.push("in-process agent: no hook command in the host config; ran hook.mjs from the package as doctor hook-runs does");
     return `"${process.execPath}" "${path.join(pkgDir, "hook.mjs")}" --agent ${id}`;
@@ -234,6 +237,7 @@ function registeredServer(id, home, project, notes, env = process.env) {
     case "vscode": return fix(readJson(vscodeMcpFile(home, env)).servers["context-mode"]);
     case "kiro": return fix(readJson(path.join(home, ".kiro", "settings", "mcp.json")).mcpServers["context-mode"]);
     case "zcode": return fix(readJson(path.join(home, ".zcode", "cli", "config.json")).mcp.servers["context-mode"]);
+    case "mcode": return fix(readJson(path.join(home, ".minimax", "mcp.json")).mcpServers["context-mode"]);
     case "opencode": {
       const [command, ...args] = readJson(path.join(home, ".config", "opencode", "opencode.json")).mcp["context-mode"].command;
       return fix({ command, args });
