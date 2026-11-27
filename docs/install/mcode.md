@@ -50,7 +50,7 @@ It puts each touched file back. To remove the package too, see [Uninstall](./REA
 
 ## Known limits
 
-- MiniMax Code starts a server from `~/.minimax/mcp.json` in the home folder, and its `roots/list` answer names only the home folder. The hooks get the project folder as `cwd`, but the server does not, so the server's project is the home folder.
+- MiniMax Code starts a server from `~/.minimax/mcp.json` in the home folder, and its `roots/list` answer names only the home folder. The hooks get the project folder as `cwd`, but the server does not, so the server's project is the home folder. A `ctx_execute` call with `file=` works for a project inside the home folder; for a project outside it, the server answers that the path is outside the project.
 - Setup writes under `~/.minimax`. It does not read `MINIMAX_DATA_DIR`.
 
 ## Report a problem
